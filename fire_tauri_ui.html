@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-milk-tea: #F3E9D2;    /* 奶茶色背景 */
+            --bun-gold: #FBC02D;       /* 菠蘿包金黃色 */
+            --butter-yellow: #FFF7AD;  /* 厚切黃油色 */
+            --text-green: #2E7D32;     /* 復古港式綠 */
+        }
+
+        body {
+            background-color: var(--bg-milk-tea);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #status-bar {
+            margin-bottom: 40px;
+            color: var(--text-green);
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 0px #FFF;
+        }
+
+        /* 菠蘿包容器 */
+        #bun-actor {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #bun-actor:active {
+            transform: scale(0.92);
+        }
+
+        /* 圓潤菠蘿包主體 */
+        .pineapple-bun {
+            width: 220px;
+            height: 180px;
+            background: var(--bun-gold);
+            border-radius: 50% 50% 45% 45%;
+            border: 4px solid #E6B34A;
+            box-shadow: 0 15px 35px rgba(230, 179, 74, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 厚切黃油 */
+        .butter-slice {
+            width: 130px;
+            height: 35px;
+            background: var(--butter-yellow);
+            border: 3px solid #F5E68A;
+            border-radius: 4px;
+            position: absolute;
+            bottom: 45px;
+            left: 45px;
+            z-index: 2;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* 敲擊出來的牛馬幣動畫 */
+        .coin-popup {
+            position: absolute;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 10;
+            animation: moveUp 0.6s ease-out forwards;
+        }
+
+        @keyframes moveUp {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -150px) scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status-bar">FIRE: 準備執生...</div>
+
+    <div id="bun-actor" onclick="onTap()">
+        <div class="pineapple-bun"></div>
+        <div class="butter-slice"></div>
+    </div>
+
+    <script>
+        // 調用 Tauri 的後端接口
+        const { invoke } = window.__TAURI__.core;
+
+        async function onTap() {
+            const statusBar = document.getElementById('status-bar');
+            const bun = document.getElementById('bun-actor');
+
+            // 1. 在頁面上彈出一個臨時的“牛馬幣”
+            const coin = document.createElement('div');
+            coin.className = 'coin-popup';
+            coin.innerText = '🪙';
+            coin.style.left = '50%';
+            coin.style.top = '0';
+            bun.appendChild(coin);
+            setTimeout(() => coin.remove(), 600);
+
+            // 2. 通過 Rust 後端發射 Z 軸信號
+            try {
+                const response = await invoke('tap_logic');
+                statusBar.innerText = response;
+            } catch (e) {
+                statusBar.innerText = "Z軸斷連，請檢查 Rust 後端";
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>發瘟菠蘿 FIRE://</title>
+    <style>
+        :root {
+            --bg-milk-tea: #F3E9D2;
+            --bun-gold: #FBC02D;
+            --butter-yellow: #FFF7AD;
+            --text-green: #2E7D32;
+            --text-dark: #3E2723;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-milk-tea);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        #id-display {
+            min-height: 60px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        #id-main {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            letter-spacing: 2px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        #id-sub {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 6px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        #bun-actor {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            -webkit-tap-highlight-color: transparent;
+        }
+        #bun-actor:active { transform: scale(0.90); }
+        .pineapple-bun {
+            width: 220px; height: 180px;
+            background: var(--bun-gold);
+            border-radius: 50% 50% 45% 45%;
+            border: 4px solid #E6B34A;
+            box-shadow: 0 15px 35px rgba(230,179,74,0.4);
+            position: relative; z-index: 1;
+        }
+        .butter-slice {
+            width: 130px; height: 35px;
+            background: var(--butter-yellow);
+            border: 3px solid #F5E68A;
+            border-radius: 4px;
+            position: absolute; bottom: 45px; left: 45px; z-index: 2;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        #tap-count {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-green);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        #hint {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        #consent-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(62,39,35,0.95);
+            color: #F3E9D2;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            font-size: 0.85rem;
+            z-index: 100;
+        }
+        #consent-bar button {
+            padding: 6px 18px;
+            border: 2px solid var(--bun-gold);
+            background: transparent;
+            color: var(--bun-gold);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        #consent-bar button:hover { background: var(--bun-gold); color: var(--text-dark); }
+        #consent-bar button.reject { border-color: #999; color: #999; }
+        #consent-bar button.reject:hover { background: #999; color: #fff; }
+        .coin-popup {
+            position: absolute;
+            font-size: 36px;
+            pointer-events: none;
+            z-index: 10;
+            animation: coinUp 0.6s ease-out forwards;
+        }
+        @keyframes coinUp {
+            0% { opacity:1; transform:translate(-50%,0) scale(1); }
+            100% { opacity:0; transform:translate(-50%,-140px) scale(1.4); }
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="id-display">
+    <div id="id-main"></div>
+    <div id="id-sub"></div>
+</div>
+
+<div id="bun-actor" onclick="onTap()">
+    <div class="pineapple-bun"></div>
+    <div class="butter-slice"></div>
+</div>
+
+<div id="tap-count">敲擊菠蘿包</div>
+<div id="hint">敲 3-7 下生成你的 ID</div>
+
+<div id="consent-bar">
+    <span>發瘟菠蘿想用你嘅敲擊節奏同時間嚟起卦，所有計算喺本地完成，唔會上傳</span>
+    <button onclick="giveConsent(true)">OK 冇問題</button>
+    <button class="reject" onclick="giveConsent(false)">唔好</button>
+</div>
+
+<script>
+let tapTimestamps = [];
+let tapCount = 0;
+let consentGiven = null;
+let useTimingData = false;
+let generating = false;
+
+function giveConsent(yes) {
+    consentGiven = true;
+    useTimingData = yes;
+    document.getElementById("consent-bar").classList.add("hidden");
+    document.getElementById("hint").textContent = yes
+        ? "已授權，敲擊節奏會用嚟起卦"
+        : "唔使用節奏，會用隨機數起卦";
+}
+
+function onTap() {
+    if (consentGiven === null) return;
+    if (generating) return;
+
+    tapCount++;
+    tapTimestamps.push(Date.now());
+
+    const bun = document.getElementById("bun-actor");
+    const coin = document.createElement("div");
+    coin.className = "coin-popup";
+    coin.innerText = ["咚","嘭","篤","叩","噹"][tapCount % 5];
+    coin.style.left = "50%";
+    coin.style.top = "0";
+    bun.appendChild(coin);
+    setTimeout(() => coin.remove(), 600);
+
+    document.getElementById("tap-count").textContent = "咚".repeat(Math.min(tapCount, 7));
+
+    if (tapCount >= 3) {
+        document.getElementById("hint").textContent = tapCount >= 7
+            ? "夠喇，起卦中..."
+            : "可以繼續敲，或者等 2 秒自動起卦";
+        clearTimeout(window._genTimer);
+        if (tapCount >= 7) {
+            generateID();
+        } else {
+            window._genTimer = setTimeout(generateID, 2000);
+        }
+    }
+}
+
+function generateID() {
+    if (generating) return;
+    generating = true;
+
+    const now = new Date();
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const taps = tapCount;
+
+    let totalMs = 0;
+    if (useTimingData && tapTimestamps.length > 1) {
+        for (let i = 1; i < tapTimestamps.length; i++) {
+            totalMs += tapTimestamps[i] - tapTimestamps[i-1];
+        }
+    } else {
+        totalMs = Math.floor(Math.random() * 5000) + 500;
+    }
+
+    fetch("/api/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({taps, hour, minute, total_ms: totalMs})
+    })
+    .then(r => r.json())
+    .then(data => {
+        const main = document.getElementById("id-main");
+        const sub = document.getElementById("id-sub");
+        main.textContent = data.display_id;
+        main.style.opacity = "1";
+        if (data.cangjie_cid) {
+            sub.textContent = data.cangjie_cid + " | " + data.ipfs_cid;
+        }
+        sub.style.opacity = "1";
+        document.getElementById("tap-count").textContent = "再敲可以重新生成";
+        document.getElementById("hint").textContent = "";
+        tapCount = 0;
+        tapTimestamps = [];
+        generating = false;
+    })
+    .catch(err => {
+        document.getElementById("tap-count").textContent = "出錯: " + err.message;
+        generating = false;
+        tapCount = 0;
+        tapTimestamps = [];
+    });
+}
+</script>
+</body>
+</html>
