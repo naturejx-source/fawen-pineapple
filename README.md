@@ -45,6 +45,21 @@ User taps pineapple bun (3-7 times)
 | `wallet_demo.py` | Ethereum wallet principle demo (from WSL2) |
 | `words.json` | Cantonese word library by life x emotion |
 | `particles.json` | Cantonese sentence-final particles by trigram |
+| `fire-tauri/` | Full Tauri 2.x desktop app source (Rust backend + HK-styled frontend) |
+
+## FIRE Tauri Desktop App
+
+The `fire-tauri/` directory contains the complete Tauri 2.x desktop app — "FIRE - 係咁先":
+
+- **Frontend** (`dist/index.html`): Pineapple bun clicker with CSS animations (奶茶色 background, 菠蘿包金黃色, 厚切黃油)
+- **Backend** (`src-tauri/`): Rust + Tauri 2.x, window title "FIRE - 係咁先"
+- Tap the pineapple bun to generate 牛馬幣 (NiuMa Coins)
+
+```bash
+# Build and run (requires Rust + Tauri CLI)
+cd fire-tauri/src-tauri
+cargo tauri dev
+```
 
 ## Web3 Stack (developed in WSL2 Ubuntu)
 
