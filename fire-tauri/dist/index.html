@@ -1,124 +1,1164 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        :root {
-            --bg-milk-tea: #F3E9D2;    /* 奶茶色背景 */
-            --bun-gold: #FBC02D;       /* 菠蘿包金黃色 */
-            --butter-yellow: #FFF7AD;  /* 厚切黃油色 */
-            --text-green: #2E7D32;     /* 復古港式綠 */
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FIRE:// DAO!!</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--milk:#F3E9D2;--gold:#FBC02D;--yellow:#FFD600;--dark:#1A1A1A;--green:#2E7D32;--red:#C62828;--purple:#7B1FA2;--purple-light:#CE93D8;--grape-bg:#EDF5FC;--grape-mid:#D6E8F7;--grape-accent:#9C7CB5}
+body{font-family:'Segoe UI',sans-serif;overflow:hidden;height:100vh;width:100vw;background:var(--milk);user-select:none}
 
-        body {
-            background-color: var(--bg-milk-tea);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+#login-screen{position:fixed;inset:0;background:var(--milk);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:background .8s,opacity .8s}
+#bun-wrap{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}
+#bun-wrap:active{transform:scale(.88)}
+#bun-wrap.duang{animation:duang .6s cubic-bezier(.36,1.7,.58,1)}
+.bun-body{width:200px;height:160px;background:radial-gradient(ellipse at 40% 35%,#FFE082 0%,var(--gold) 50%,#E6A810 100%);border-radius:52% 48% 45% 55%/55% 55% 45% 45%;border:3px solid #D4960A;box-shadow:0 20px 40px rgba(200,150,50,.35),inset 0 -8px 20px rgba(0,0,0,.08);position:relative}
+.bun-body::before{content:'';position:absolute;inset:15px;border-radius:inherit;background:repeating-linear-gradient(45deg,transparent,transparent 12px,rgba(210,170,60,.3) 12px,rgba(210,170,60,.3) 13px),repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(210,170,60,.3) 12px,rgba(210,170,60,.3) 13px)}
+.butter{width:120px;height:30px;background:linear-gradient(180deg,#FFFDE7,#FFF9C4);border:2px solid #F5E68A;border-radius:3px;position:absolute;bottom:38px;left:40px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+#tap-hint{margin-top:24px;font-size:.9rem;color:#B8860B;letter-spacing:2px;opacity:.7}
 
-        #status-bar {
-            margin-bottom: 40px;
-            color: var(--text-green);
-            font-weight: bold;
-            letter-spacing: 2px;
-            font-size: 1.2rem;
-            text-shadow: 1px 1px 0px #FFF;
-        }
+.coin-fly{position:absolute;font-size:36px;pointer-events:none;z-index:10;animation:coinUp .7s ease-out forwards}
+@keyframes coinUp{0%{opacity:1;transform:translate(-50%,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-160px) scale(1.4) rotate(360deg)}}
+@keyframes duang{0%{transform:scale(1)}30%{transform:scale(1.25,.75)}50%{transform:scale(.85,1.15)}70%{transform:scale(1.08,.92)}100%{transform:scale(1)}}
 
-        /* 菠蘿包容器 */
-        #bun-actor {
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            -webkit-tap-highlight-color: transparent;
-        }
+.tap-pulse{position:absolute;width:100%;height:100%;border-radius:inherit;border:3px solid var(--gold);animation:pulse .4s ease-out forwards;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.5);opacity:0}}
 
-        #bun-actor:active {
-            transform: scale(0.92);
-        }
+#login-screen.phase-duang{background:var(--yellow)}
+#duang-text{display:none;font-size:3.2rem;font-weight:900;color:var(--dark);letter-spacing:8px;text-align:center;line-height:1.4;animation:slam .5s cubic-bezier(.36,1.7,.58,1)}
+#duang-text.show{display:block}
+@keyframes slam{0%{transform:scale(3);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
 
-        /* 圓潤菠蘿包主體 */
-        .pineapple-bun {
-            width: 220px;
-            height: 180px;
-            background: var(--bun-gold);
-            border-radius: 50% 50% 45% 45%;
-            border: 4px solid #E6B34A;
-            box-shadow: 0 15px 35px rgba(230, 179, 74, 0.4);
-            position: relative;
-            z-index: 1;
-        }
+#peer-section{display:none;text-align:center;width:100%;padding:0 2rem}
+#peer-section.show{display:block}
+#code-rain{font-family:'Courier New',monospace;font-size:.75rem;color:rgba(0,0,0,.5);line-height:1.6;margin-bottom:1.5rem;max-height:80px;overflow:hidden}
+#peer-label{font-size:1rem;color:var(--dark);letter-spacing:3px;margin-bottom:8px}
+#peer-id-display{font-size:2.2rem;font-weight:900;color:var(--dark);min-height:3rem;letter-spacing:2px}
+#peer-name{font-size:1.6rem;font-weight:700;color:var(--green);margin-top:12px;opacity:0;transition:opacity .5s}
+#peer-name.show{opacity:1}
 
-        /* 厚切黃油 */
-        .butter-slice {
-            width: 130px;
-            height: 35px;
-            background: var(--butter-yellow);
-            border: 3px solid #F5E68A;
-            border-radius: 4px;
-            position: absolute;
-            bottom: 45px;
-            left: 45px;
-            z-index: 2;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
+#ticker-bar{position:fixed;bottom:0;left:0;right:0;height:36px;background:var(--dark);overflow:hidden;display:none;z-index:101}
+#ticker-bar.show{display:block}
+#ticker-text{color:var(--yellow);font-size:.85rem;font-weight:700;letter-spacing:3px;white-space:nowrap;position:absolute;top:8px;animation:ticker 18s linear infinite}
+@keyframes ticker{0%{transform:translateX(100vw)}100%{transform:translateX(-200%)}}
 
-        /* 敲擊出來的牛馬幣動畫 */
-        .coin-popup {
-            position: absolute;
-            font-size: 40px;
-            pointer-events: none;
-            z-index: 10;
-            animation: moveUp 0.6s ease-out forwards;
-        }
+#flying-circle{display:none;position:fixed;width:60px;height:60px;border-radius:50%;background:var(--gold);color:var(--dark);font-weight:900;font-size:1.4rem;align-items:center;justify-content:center;z-index:200;box-shadow:0 4px 20px rgba(200,150,50,.4)}
 
-        @keyframes moveUp {
-            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-            100% { opacity: 0; transform: translate(-50%, -150px) scale(1.5); }
-        }
-    </style>
+#main-app{display:none;position:fixed;inset:0;background:var(--milk)}
+#main-app.show{display:block}
+#nav-bar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;padding:0 16px;z-index:50;background:rgba(243,233,210,.95);backdrop-filter:blur(8px);border-bottom:2px solid rgba(0,0,0,.05)}
+.nav-letter{font-size:1.1rem;font-weight:900;padding:4px 10px;margin-right:4px;border-radius:8px;color:#888;cursor:pointer;transition:all .3s}
+.nav-letter.active{color:var(--dark);background:var(--gold)}
+#nav-title{margin-left:auto;font-size:.8rem;color:#999;letter-spacing:1px}
+#pages{position:fixed;top:48px;bottom:0;left:0;width:500vw;display:flex;transition:transform .4s cubic-bezier(.25,.1,.25,1)}
+.page{width:100vw;height:100%;overflow-y:auto;padding:1.5rem}
+
+/* O page — 菠蘿包牆 */
+#page-O{background:var(--milk);padding:1rem}
+#page-O h2{color:var(--green);margin-bottom:.8rem;font-size:1.1rem}
+#bun-wall{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;min-height:80px}
+.mini-bun{width:64px;height:52px;background:radial-gradient(ellipse at 40% 35%,#FFE082,var(--gold) 60%,#E6A810);border-radius:42% 48% 40% 50%/50% 50% 40% 40%;border:2px solid #D4960A;box-shadow:0 4px 12px rgba(200,150,50,.25);cursor:grab;position:relative;transition:box-shadow .2s;display:flex;align-items:center;justify-content:center;touch-action:none}
+.mini-bun:active{cursor:grabbing}
+.mini-bun.dragging{z-index:100;box-shadow:0 12px 40px rgba(200,150,50,.5);position:fixed}
+.mini-bun::before{content:'';position:absolute;inset:6px;border-radius:inherit;background:repeating-linear-gradient(45deg,transparent,transparent 6px,rgba(210,170,60,.25) 6px,rgba(210,170,60,.25) 7px);pointer-events:none}
+.mini-bun.has-nft{border-color:var(--green);box-shadow:0 4px 12px rgba(46,125,50,.3)}
+.mini-bun.has-nft::after{content:'N';position:absolute;top:-4px;right:-4px;background:var(--green);color:#FFF;font-size:.45rem;font-weight:900;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mini-bun.duang-back{animation:bunDuang .6s cubic-bezier(.36,1.7,.58,1)}
+@keyframes bunDuang{0%{transform:scale(1.3,.7)}25%{transform:scale(.8,1.2)}50%{transform:scale(1.1,.9)}75%{transform:scale(.95,1.05)}100%{transform:scale(1)}}
+.mini-bun.mint-fly{animation:bunMintFly .7s ease-in forwards}
+@keyframes bunMintFly{0%{opacity:1;transform:scale(1)}40%{transform:scale(1.3,.7)}100%{opacity:0;transform:translateY(-200px) scale(.4) rotate(360deg)}}
+#mint-zone{display:none;position:fixed;top:48px;left:0;right:0;height:60px;background:linear-gradient(180deg,rgba(46,125,50,.15),transparent);z-index:90;pointer-events:none;text-align:center;padding-top:12px;font-size:.85rem;font-weight:700;color:var(--green);letter-spacing:2px}
+#mint-zone.show{display:block}
+#bun-expand{display:none;background:#FFF;border-radius:12px;padding:14px;margin-bottom:1rem;border:2px solid #E6B34A;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+#bun-expand.show{display:block}
+#bun-expand-close{float:right;cursor:pointer;font-size:1rem;color:#999}
+#bun-expand-num{font-size:.7rem;color:#B8860B;font-weight:700}
+#bun-expand-text{font-size:1rem;color:var(--dark);margin:8px 0}
+#bun-expand-hash{font-family:monospace;font-size:.7rem;color:#999}
+#bun-expand-meta{font-size:.7rem;color:#aaa;margin-top:4px}
+#bun-expand-actions{margin-top:8px;display:flex;gap:8px}
+.bun-action-btn{padding:5px 12px;border:none;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer}
+#truth-bar{display:flex;gap:8px;padding:8px 0}
+#truth-bar input{flex:1;padding:10px 14px;border:2px solid #E6B34A;border-radius:20px;font-size:.9rem;background:#FFF}
+#truth-bar button{padding:10px 18px;background:var(--gold);border:2px solid #D4960A;border-radius:20px;font-weight:700;cursor:pointer;font-size:.9rem}
+#truth-status{color:#2E7D32;font-size:.8rem;margin-top:4px}
+
+/* D page — VOID 星空 (privacy + Web3 knowledge) */
+#page-D{background:#000;padding:0;position:relative;overflow:hidden}
+#void-sky{position:absolute;inset:0}
+#void-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);color:rgba(255,210,80,.4);font-size:.75rem;font-weight:700;letter-spacing:3px;z-index:3;pointer-events:none}
+.void-mini-star{position:absolute;cursor:pointer;transition:transform .2s,filter .2s;animation:starTwinkle 3s ease-in-out infinite;color:var(--gold);line-height:1;text-align:center;filter:drop-shadow(0 0 4px rgba(255,210,80,.4))}
+.void-mini-star:hover{transform:scale(1.5);filter:drop-shadow(0 0 12px rgba(255,210,80,.8))}
+@keyframes starTwinkle{0%,100%{opacity:.5}50%{opacity:1}}
+#void-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:2}
+#void-title-text{font-size:2rem;font-weight:900;letter-spacing:12px;color:rgba(255,210,80,.06)}
+#privacy-slang{position:absolute;inset:0;pointer-events:none;z-index:1}
+.privacy-word{position:absolute;color:rgba(255,210,80,.1);font-size:.75rem;font-weight:700;letter-spacing:2px;animation:privacyDrift 20s linear infinite}
+@keyframes privacyDrift{0%{transform:translateY(0)}100%{transform:translateY(-30px)}}
+
+#star-popup{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,210,80,.15);border-radius:16px;padding:2rem;max-width:320px;width:85%;z-index:10;text-align:center}
+#star-popup.show{display:block;animation:popIn .3s cubic-bezier(.25,.1,.25,1)}
+@keyframes popIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#star-popup-close{position:absolute;top:10px;right:14px;color:rgba(255,210,80,.4);font-size:1.2rem;cursor:pointer}
+#star-popup-icon{font-size:2.5rem;margin-bottom:.8rem}
+#star-popup-title{font-size:1.1rem;font-weight:900;color:#FFD54F;margin-bottom:.3rem}
+#star-popup-title-en{font-size:.8rem;font-weight:700;color:rgba(255,210,80,.4);margin-bottom:.8rem}
+#star-popup-body{font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.8;text-align:left}
+#star-popup-lang{margin-top:1rem;padding:5px 16px;border:1px solid rgba(255,210,80,.2);border-radius:16px;background:transparent;color:rgba(255,210,80,.5);font-size:.75rem;cursor:pointer}
+
+/* A page */
+#page-A{background:#FFF5F5}
+#page-A h2{color:var(--red);margin-bottom:1rem}
+.nft-card{background:linear-gradient(135deg,#FFF 0%,#FFF5F5 100%);border-radius:14px;padding:16px;margin-bottom:14px;border:2px solid #E6B34A;box-shadow:0 4px 16px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.nft-card::before{content:'NFT';position:absolute;top:8px;right:12px;font-size:.65rem;font-weight:900;color:var(--gold);letter-spacing:2px}
+.nft-hash{font-family:monospace;font-size:.75rem;color:#888;margin-bottom:6px}
+.nft-time{font-size:.7rem;color:#bbb}
+.nft-price-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.nft-price-input{width:80px;padding:6px 10px;border:2px solid #E6B34A;border-radius:8px;font-size:.9rem;text-align:center}
+.nft-btn{padding:6px 14px;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer}
+.nft-btn-list{background:var(--gold);color:var(--dark)}
+.nft-btn-buy{background:var(--green);color:#FFF}
+.nft-btn-delist{background:#999;color:#FFF}
+.nft-status{font-size:.75rem;color:var(--green);margin-left:auto}
+
+/* ! page — tea restaurant wallet */
+#page-ex1{background:#FFF8E1;padding:1rem;position:relative}
+#niuma-coin{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#niuma-coin.hidden{display:none}
+#niuma-icon{font-size:6rem;animation:coinBob 2s ease-in-out infinite}
+#niuma-label{font-size:1.2rem;font-weight:900;color:var(--dark);margin-top:12px;letter-spacing:4px}
+#niuma-hint{font-size:.75rem;color:#B8860B;margin-top:8px;opacity:.6}
+@keyframes coinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#tea-content{display:none}
+#tea-content.show{display:block}
+#tea-boss-box{background:var(--dark);border-radius:16px;padding:14px 18px;margin-bottom:1rem;position:relative}
+#tea-boss-text{color:var(--gold);font-size:.95rem;font-weight:700;line-height:1.6}
+#tea-boss-box::after{content:'';position:absolute;bottom:-8px;left:24px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid var(--dark)}
+#tea-mode-toggle{display:flex;gap:8px;margin-bottom:1rem}
+#tea-mode-toggle button{flex:1;padding:8px;border:2px solid var(--gold);border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;background:transparent;color:var(--dark);transition:all .2s}
+#tea-mode-toggle button.active{background:var(--gold);color:var(--dark)}
+#word-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem;min-height:60px}
+.word-chip{padding:8px 14px;border:2px solid #D4960A;border-radius:20px;font-size:.9rem;font-weight:700;cursor:pointer;background:#FFF;color:var(--dark);transition:all .2s}
+.word-chip:hover{background:#FFF9C4}
+.word-chip.picked{background:var(--gold);color:var(--dark);border-color:#B8860B}
+#picked-display{background:#FFF;border-radius:14px;padding:14px;border:2px solid #E6B34A;margin-bottom:1rem;min-height:50px}
+#picked-words{font-size:1.1rem;font-weight:900;color:var(--dark);letter-spacing:1px;min-height:1.4em}
+#picked-cangjie{font-family:monospace;font-size:.8rem;color:#888;margin-top:6px;word-break:break-all}
+#picked-transliteration{font-size:.75rem;color:var(--purple);margin-top:4px}
+#tea-actions{display:flex;gap:8px;margin-bottom:1rem}
+#tea-actions button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer}
+#btn-gen-addr{background:var(--green);color:#FFF}
+#btn-clear-pick{background:#999;color:#FFF}
+#addr-result{display:none;background:linear-gradient(135deg,#FFF8E1,#FFF);border-radius:14px;padding:16px;border:2px solid var(--green);margin-bottom:1rem}
+#addr-result.show{display:block}
+#addr-fire{font-family:monospace;font-size:1rem;font-weight:900;color:var(--dark);word-break:break-all;margin-bottom:8px}
+#addr-card{font-family:monospace;font-size:.85rem;color:#555;margin-bottom:8px}
+#addr-boss{font-size:.85rem;color:var(--green);font-weight:700}
+#wallet-summary{background:#FFF;border-radius:14px;padding:14px;border:1px solid #E6B34A;margin-bottom:1rem}
+#wallet-summary h3{font-size:.9rem;color:var(--dark);margin-bottom:8px}
+.ws-row{display:flex;justify-content:space-between;font-size:.8rem;color:#666;margin-bottom:4px}
+.ws-val{font-weight:700;color:var(--dark)}
+
+/* !! page — 臭海魚樹洞 (blue sky + pink waves + fish) */
+#page-ex2{background:linear-gradient(180deg,#87CEEB 0%,#B0E0F0 40%,#F8C8D4 60%,#F4A0B0 80%,#E8889A 100%);position:relative;overflow:hidden;padding:0}
+#wave-container{position:absolute;bottom:0;left:0;right:0;height:55%;pointer-events:none;z-index:1}
+.wave{position:absolute;left:-5%;width:110%;height:100%;opacity:.6}
+.wave-1{bottom:0;background:linear-gradient(180deg,transparent 0%,rgba(244,160,176,.3) 20%,rgba(240,140,165,.5) 40%,rgba(235,120,150,.7) 60%,#E8889A 100%);animation:waveMove1 6s ease-in-out infinite;border-radius:40% 60% 0 0/30% 20% 0 0}
+.wave-2{bottom:-5%;background:linear-gradient(180deg,transparent 0%,rgba(248,170,185,.3) 25%,rgba(244,150,170,.6) 50%,#F0A0B5 100%);animation:waveMove2 8s ease-in-out infinite;border-radius:55% 45% 0 0/25% 30% 0 0}
+.wave-3{bottom:-10%;background:linear-gradient(180deg,transparent 0%,rgba(250,180,195,.4) 30%,#F4B0C0 100%);animation:waveMove3 10s ease-in-out infinite;border-radius:45% 55% 0 0/20% 25% 0 0}
+@keyframes waveMove1{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(2%) translateY(-8px)}}
+@keyframes waveMove2{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(-3%) translateY(-12px)}}
+@keyframes waveMove3{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(1.5%) translateY(-6px)}}
+
+#tide-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#fish-zone{position:absolute;bottom:28%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:auto;cursor:pointer;z-index:3;opacity:0;transition:opacity 1.5s}
+#fish-zone.show{opacity:1}
+#fish-emoji{font-size:4.5rem;transition:transform .3s;filter:drop-shadow(0 4px 16px rgba(0,0,0,.15))}
+#fish-emoji:hover{transform:scale(1.15) rotate(-5deg)}
+#fish-emoji:active{transform:scale(.9)}
+#fish-label{font-size:.8rem;color:rgba(255,255,255,.7);font-weight:700;letter-spacing:3px;margin-top:6px;text-shadow:0 1px 4px rgba(0,0,0,.2)}
+#fish-hint{font-size:.65rem;color:rgba(255,255,255,.45);margin-top:4px}
+
+#tide-btn{position:absolute;top:16px;right:16px;padding:6px 14px;border:1px solid rgba(255,255,255,.3);border-radius:16px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:.7rem;font-weight:700;cursor:pointer;pointer-events:auto;z-index:5;backdrop-filter:blur(4px)}
+#tide-btn:hover{background:rgba(255,255,255,.2)}
+
+#fish-ticker{position:absolute;bottom:0;left:0;right:0;overflow:hidden;padding:8px 0;z-index:4}
+.fish-quote{white-space:nowrap;animation:fishScroll 22s linear infinite;color:rgba(255,255,255,.5);font-size:.78rem;font-weight:700;letter-spacing:2px;padding:4px 0;text-shadow:0 1px 3px rgba(0,0,0,.2)}
+@keyframes fishScroll{0%{transform:translateX(100vw)}100%{transform:translateX(-200%)}}
+
+#treehouse-popup{display:none;position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(30,15,25,.9);backdrop-filter:blur(16px);border:1px solid rgba(244,160,176,.3);border-radius:16px;padding:1.5rem;max-width:300px;width:85%;z-index:10;text-align:center}
+#treehouse-popup.show{display:block;animation:popIn .3s cubic-bezier(.25,.1,.25,1)}
+#treehouse-close{position:absolute;top:10px;right:14px;color:rgba(244,160,176,.5);font-size:1.2rem;cursor:pointer}
+#treehouse-text{font-size:.95rem;color:#F4B0C0;font-weight:700;line-height:1.8;margin-bottom:.5rem}
+#treehouse-en{font-size:.78rem;color:rgba(255,255,255,.4);line-height:1.6}
+
+@keyframes mintFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-200px) scale(.5)}}
+.mint-fly{animation:mintFly .6s ease-in forwards;pointer-events:none}
+@keyframes nftAppear{0%{opacity:0;transform:translateY(-30px) scale(.8)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.nft-appear{animation:nftAppear .5s cubic-bezier(.25,.1,.25,1)}
+.nft-badge{display:inline-block;background:var(--gold);color:var(--dark);font-size:.65rem;font-weight:900;padding:2px 8px;border-radius:4px;letter-spacing:1px;margin-left:8px;vertical-align:middle}
+</style>
 </head>
 <body>
+<div id="login-screen">
+  <div id="bun-wrap">
+    <div class="bun-body"><div class="butter"></div></div>
+  </div>
+  <div id="tap-hint">敲擊菠蘿包...</div>
+  <div id="duang-text">菠蘿!<br>......<br>DAO!!</div>
+  <div id="peer-section">
+    <div id="code-rain"></div>
+    <div id="peer-label">Peer ID:</div>
+    <div id="peer-id-display"></div>
+    <div id="peer-name"></div>
+  </div>
+</div>
+<div id="ticker-bar"><div id="ticker-text"></div></div>
+<div id="flying-circle">O</div>
+<div id="mint-zone">↑ 放開鑄 NFT ↑</div>
+<div id="main-app">
+  <div id="nav-bar">
+    <span class="nav-letter active" data-page="0">O</span>
+    <span class="nav-letter" data-page="1">D</span>
+    <span class="nav-letter" data-page="2">A</span>
+    <span class="nav-letter" data-page="3">!</span>
+    <span class="nav-letter" data-page="4">!</span>
+    <span id="nav-title">菠蘿DAO</span>
+    <span id="wallet-addr" style="font-size:.6rem;color:#B8860B;margin-left:8px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+  </div>
+  <div id="boss-toast" style="position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:var(--dark);color:var(--gold);padding:10px 24px;border-radius:20px;font-size:.85rem;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .3s;z-index:200;pointer-events:none;max-width:90vw;text-align:center"></div>
+  <div id="pages">
 
-    <div id="status-bar">FIRE: 準備執生...</div>
-
-    <div id="bun-actor" onclick="onTap()">
-        <div class="pineapple-bun"></div>
-        <div class="butter-slice"></div>
+    <!-- O: 菠蘿包牆 -->
+    <div class="page" id="page-O">
+      <h2>講乜嘢 What to Talk</h2>
+      <div id="bun-wall"></div>
+      <div id="bun-expand">
+        <span id="bun-expand-close">✕</span>
+        <div id="bun-expand-num"></div>
+        <div id="bun-expand-text"></div>
+        <div id="bun-expand-hash"></div>
+        <div id="bun-expand-meta"></div>
+        <div id="bun-expand-actions">
+          <button class="bun-action-btn" style="background:var(--green);color:#FFF" id="btn-vote-expand">撐!</button>
+        </div>
+      </div>
+      <div id="truth-bar">
+        <input id="truth-input" placeholder="你想講啲乜..." />
+        <button id="truth-btn">講!</button>
+      </div>
+      <div id="truth-status"></div>
     </div>
 
-    <script>
-        // 調用 Tauri 的後端接口
-        const { invoke } = window.__TAURI__.core;
+    <!-- D: VOID 星空 — 隱私 + Web3 知識 -->
+    <div class="page" id="page-D">
+      <div id="void-sky"></div>
+      <div id="void-hint">Tap a star to discover Web3</div>
+      <div id="void-title"><div id="void-title-text">VOID</div></div>
+      <div id="privacy-slang"></div>
+      <div id="star-popup">
+        <div id="star-popup-close">✕</div>
+        <div id="star-popup-icon"></div>
+        <div id="star-popup-title"></div>
+        <div id="star-popup-title-en"></div>
+        <div id="star-popup-body"></div>
+        <button id="star-popup-lang">EN / 粵</button>
+      </div>
+    </div>
 
-        async function onTap() {
-            const statusBar = document.getElementById('status-bar');
-            const bun = document.getElementById('bun-actor');
+    <!-- A: NFT -->
+    <div class="page" id="page-A">
+      <h2>閃甘先!! — NFT</h2>
+      <div id="nft-status" style="color:var(--red);font-size:.85rem;margin-bottom:1rem"></div>
+      <div id="nft-empty" style="text-align:center;color:#bbb;padding:3rem 0;font-size:.95rem">未有 NFT<br><span style="font-size:.75rem">去菠蘿牆講真話，向上拖拽鑄造</span></div>
+      <div id="nft-list"></div>
+    </div>
 
-            // 1. 在頁面上彈出一個臨時的“牛馬幣”
-            const coin = document.createElement('div');
-            coin.className = 'coin-popup';
-            coin.innerText = '🪙';
-            coin.style.left = '50%';
-            coin.style.top = '0';
-            bun.appendChild(coin);
-            setTimeout(() => coin.remove(), 600);
+    <!-- !: 牛馬幣 + 茶餐廳冷錢包 -->
+    <div class="page" id="page-ex1">
+      <div id="niuma-coin">
+        <div id="niuma-icon">🪙</div>
+        <div id="niuma-label">牛馬幣</div>
+        <div id="niuma-hint">㩒一下</div>
+      </div>
+      <div id="tea-content">
+      <div id="tea-boss-box">
+        <div id="tea-boss-text">做乜啊？想開錢包？揀啲字先啦，唔好企喺度</div>
+      </div>
+      <div id="tea-mode-toggle">
+        <button class="active" id="mode-cn">粵語揀字</button>
+        <button id="mode-en">English → 粵語</button>
+      </div>
+      <div id="word-grid"></div>
+      <div id="picked-display">
+        <div id="picked-words">未揀字...</div>
+        <div id="picked-cangjie"></div>
+        <div id="picked-transliteration"></div>
+      </div>
+      <div id="tea-actions">
+        <button id="btn-gen-addr">生成地址</button>
+        <button id="btn-clear-pick">清除</button>
+      </div>
+      <div id="addr-result">
+        <div style="font-size:.7rem;color:#888;margin-bottom:4px">倉頡火地址</div>
+        <div id="addr-fire"></div>
+        <div style="font-size:.7rem;color:#888;margin-bottom:4px">粵語卡片地址</div>
+        <div id="addr-card"></div>
+        <div id="addr-boss"></div>
+      </div>
+      <div id="wallet-summary">
+        <h3>錢包</h3>
+        <div class="ws-row"><span>狀態</span><span class="ws-val" id="ws-status">未開通</span></div>
+        <div class="ws-row"><span>餘額</span><span class="ws-val" id="ws-bal">0</span></div>
+        <div class="ws-row"><span>交易</span><span class="ws-val" id="ws-txn">0</span></div>
+        <div class="ws-row"><span>地址</span><span class="ws-val" id="ws-addr" style="font-size:.65rem;max-width:180px;overflow:hidden;text-overflow:ellipsis">—</span></div>
+      </div>
+      </div>
+    </div>
 
-            // 2. 通過 Rust 後端發射 Z 軸信號
-            try {
-                const response = await invoke('tap_logic');
-                statusBar.innerText = response;
-            } catch (e) {
-                statusBar.innerText = "Z軸斷連，請檢查 Rust 後端";
-                console.error(e);
-            }
+    <!-- !!: 臭海魚樹洞 -->
+    <div class="page" id="page-ex2">
+      <div id="wave-container">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
+      </div>
+      <div id="tide-overlay"></div>
+      <button id="tide-btn">退潮 🌊</button>
+      <div id="fish-zone">
+        <div id="fish-emoji">🐟</div>
+        <div id="fish-label">臭海魚樹洞</div>
+        <div id="fish-hint">打工人㩒我吐苦水</div>
+      </div>
+      <div id="fish-ticker"></div>
+      <div id="treehouse-popup">
+        <div id="treehouse-close">✕</div>
+        <div id="treehouse-text"></div>
+        <div id="treehouse-en"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var QUOTES=[
+  "色不異空，空不異色，色即是空，空即是色",
+  "常在河邊走根本無穿鞋",
+  "天地不仁以萬物為芻狗",
+  "大道廢有仁義，智慧出有大偽",
+  "知人者智自知者明",
+  "上善若水水善利萬物而不爭",
+  "千里之行始於足下",
+  "福兮禍所伏禍兮福所倔",
+  "吹水唔抹嘴",
+  "食得鹹魚抵得渴",
+  "有早知冒乞兒",
+  "世界就是隱私本身",
+  "人生不相見動如參與商",
+  "道可道非常道名可名非常名",
+  "有錢使得鬼推磨冒錢鬼都唔理你",
+  "執輸行頭慘過敗家",
+  "隱私係你最後嘅武器",
+  "菠蘿菠蘿咪走寶",
+  "萬般帶不走唯有業隨身"
+];
+var CODE_FRAGS=["sha3::digest(0xCAFE)","iroh::blob::add()","peer.connect(N0)","particle.metastasis()","vdf.lock(50yr)","cangjie.encode()","gossip.broadcast(truth)","zk.prove(witness)","meihua.divine(taps)","firewall.cancer_spread()","encrypt.3particle()","capsule.seal()"];
+var EMOJIS=["❤️","🧠","🔥","🍍","💎","🌊","⚡","🎯","🦎","🌙","👁️","🫀","🧿"];
+var SOUNDS=["咚","嘡","箬","叩","噹","咄","鏗"];
+
+/* ===== D頁：VOID星空 Web3教育主題（雙語） ===== */
+var EDU_TOPICS=[
+  {icon:"🔒",title:"IPFS 去中心化存儲",titleEn:"IPFS Decentralized Storage",
+   body:"IPFS 將你的文件切碎成小塊，分散存放在全球節點上。冇人可以單獨刪除你的文件。\n\n每個文件用 SHA-256 生成唯一 CID，內容唔變地址就唔變。你發的嘢，永遠有跡可循。",
+   bodyEn:"IPFS splits your files into small chunks stored across global nodes. Nobody can delete your file alone.\n\nEach file gets a unique CID via SHA-256. Same content = same address. What you post stays forever."},
+  {icon:"🧮",title:"ZK 零知識證明",titleEn:"Zero-Knowledge Proofs",
+   body:"想像你要證明自己夠18歲入酒吧，但唔想俾人知你幾歲。ZK 就係：我證明我知道答案，但唔使話你知答案本身。\n\nMidnight 用 ZK 保護你。你可以投票發帖，冇人知道係你。",
+   bodyEn:"Imagine proving you're 18+ to enter a bar without revealing your age. ZK lets you prove you know something without showing it.\n\nMidnight uses ZK to protect you. Vote and post — nobody knows it's you."},
+  {icon:"🌐",title:"P2P 點對點網絡",titleEn:"Peer-to-Peer Networks",
+   body:"傳統互聯網靠大公司伺服器。P2P 中每個人既是客戶端也是伺服器。\n\nIroh 支持 NAT 穿透、藍牙直連、WebRTC。冇中間人，你的節點 ID 就是你的身份。",
+   bodyEn:"Traditional internet relies on big company servers. In P2P, everyone is both client and server.\n\nIroh supports NAT traversal, Bluetooth, WebRTC. No middleman — your node ID is your identity."},
+  {icon:"🔑",title:"加密算法",titleEn:"Encryption Algorithms",
+   body:"SHA-3：任何數據變成固定長度 hash，改一個字完全不同。\n\n非對稱加密：公鑰加密，私鑰解密。你公開公鑰讓人加密訊息俾你，只有你的私鑰能解開。",
+   bodyEn:"SHA-3: Turns any data into a fixed-length hash. Change one bit, the hash changes completely.\n\nAsymmetric encryption: public key encrypts, private key decrypts. Share your public key freely — only your private key opens messages."},
+  {icon:"🏛️",title:"DAO 去中心化治理",titleEn:"DAO Governance",
+   body:"冇老闆冇董事會，所有決策由投票決定。智能合約自動執行結果。\n\n菠蘿 DAO：你講嘢 → 其他人投票 → 夠票自動鑄 NFT → 可以買賣。冇人可以審查你。",
+   bodyEn:"No boss, no board. All decisions by vote. Smart contracts auto-execute results.\n\nPineapple DAO: You talk → others vote → enough votes = auto-mint NFT → trade it. Nobody can censor you."},
+  {icon:"⛓️",title:"Midnight 隱私鏈",titleEn:"Midnight Privacy Chain",
+   body:"Midnight 係 Cardano 的隱私側鏈。交易內容加密，只有參與者可見。\n\nCompact 語言寫合約，9個電路 = 9種操作，全部 ZK 保護。鏈上只看到「有人做了某件事」。",
+   bodyEn:"Midnight is Cardano's privacy sidechain. Transaction content is encrypted — only participants can see it.\n\nCompact language writes contracts. 9 circuits = 9 operations, all ZK-protected. On-chain you only see 'someone did something'."},
+  {icon:"🀄",title:"倉頡編碼地址",titleEn:"Cangjie Encoded Addresses",
+   body:"倉頡輸入法將漢字拆成字根：日月金木水火土竹戈十大中一弓人心手口尸廿山女田卜\n\n你揀的字拆成字根，用你的密鑰打亂，生成獨一無二的地址。同樣的字，不同人的地址都唔同。",
+   bodyEn:"Cangjie input splits Chinese characters into radicals: 日月金木水火土竹戈十大中一弓人心手口尸廿山女田卜\n\nYour chosen characters are decomposed, scrambled with your key, creating a unique address. Same words, different people = different addresses."},
+  {icon:"🎲",title:"VDF 時間鎖",titleEn:"Verifiable Delay Functions",
+   body:"想像一個保險箱要轉50億次鎖才能打開。你可以快速驗證有人轉夠了，但冇捷徑跳過。\n\n用途：時間膠囊鎖住數據N年、公平抽籤、防止搶跑。",
+   bodyEn:"Imagine a safe requiring 5 billion turns to open. You can quickly verify someone finished, but there's no shortcut.\n\nUses: Time capsules locking data for N years, fair lottery, front-running prevention."}
+];
+var eduLang="zh";
+
+/* ===== !!頁：臭海魚樹洞（打工人自嘲 + 毒舌港語 + 雙語） ===== */
+var FISH_QUOTES=[
+  {zh:"返工如返監，放工如放生",en:"Going to work is like prison, clocking out is parole"},
+  {zh:"人工就咁多，夢想就唔好講喇",en:"With this salary, let's not talk about dreams"},
+  {zh:"食得鹹魚抵得渴",en:"If you eat salted fish, deal with the thirst"},
+  {zh:"有早知冇乞兒",en:"If everyone saw it coming, nobody would be broke"},
+  {zh:"執輸行頭慘過敗家",en:"Losing early is worse than losing everything"},
+  {zh:"做人呢最緊要開心",en:"The most important thing in life is to be happy"},
+  {zh:"有錢使得鬼推磨",en:"With money, even ghosts will grind your mill"},
+  {zh:"萬般帶不走唯有業隨身",en:"You can't take anything with you, only your karma follows"},
+  {zh:"OT到天光都冇人知你辛苦",en:"Work overtime till dawn and nobody even notices"},
+  {zh:"老細又加嘢，人工唔加嘅",en:"Boss adds more tasks but never adds more pay"},
+  {zh:"菠蘿菠蘿咪走寶",en:"Pineapple pineapple, don't miss the treasure"},
+  {zh:"道可道非常道",en:"The way that can be spoken is not the true way"},
+  {zh:"躺平係一種生活態度",en:"Lying flat is a lifestyle choice"}
+];
+
+var TREEHOUSE_LINES=[
+  {zh:"返工返到懷疑人生，但係糧都未出你走唔到㗎",en:"Work till you question life, but payday hasn't come so you can't leave"},
+  {zh:"老細話「當自己公司咁做」，咁你俾我股份先啦",en:"Boss says 'treat it like your own company' — then give me shares first"},
+  {zh:"年年話升職，年年得個桔",en:"Every year they promise a promotion, every year you get nothing"},
+  {zh:"加班費？嗰啲係咩嚟㗎？聽都未聽過",en:"Overtime pay? What's that? Never heard of it"},
+  {zh:"同事放假你OT，你放假同事OT，永遠唔齊人",en:"Colleagues off when you OT, you off when they OT — never a full team"},
+  {zh:"份工冇前途但有冷氣，算啦唔好揀擇",en:"This job has no future but it has AC — can't be too picky"},
+  {zh:"CV寫咗「抗壓能力強」，其實係已經冇感覺",en:"CV says 'handles pressure well' — actually just emotionally numb"},
+  {zh:"星期一至五賣命，星期六日賣剩嘅命休息",en:"Mon-Fri selling your life, Sat-Sun resting what's left of it"},
+  {zh:"食Lunch一個鐘，做嘢八個鐘，通勤兩個鐘，瞓覺四個鐘",en:"1hr lunch, 8hrs work, 2hrs commute, 4hrs sleep — living the dream"},
+  {zh:"打工人打工魂，打工都係人上人…嘅奴隸",en:"Worker spirit, worker soul — workers are the slaves of the elite"},
+  {zh:"老細話開會五分鐘，已經過咗兩個鐘啦",en:"Boss said '5-minute meeting' — it's been 2 hours already"},
+  {zh:"月頭富豪，月中平民，月尾乞丐",en:"Start of month: rich. Mid-month: average. End of month: broke"},
+  {zh:"唔好問我夢想，我嘅夢想係唔使返工",en:"Don't ask my dream — my dream is to not work"},
+  {zh:"臭海魚明白你，因為佢都係被人拋棄嘅",en:"The stinky fish understands you — it was also abandoned"},
+  {zh:"你話辭職？你試下冇糧一個月先再講",en:"You wanna quit? Try one month without pay first then talk"},
+  {zh:"全世界都係老細嘅錯，但永遠唔可以話俾佢知",en:"Everything is the boss's fault, but you can never tell them"}
+];
+
+var FISH_TOXIC=[
+  {zh:"又嚟？你份工真係好得閒喎",en:"Again? Your job must be really easy huh"},
+  {zh:"㩒多幾下都唔會加人工㗎",en:"Clicking more won't get you a raise"},
+  {zh:"條魚都頂唔順你嘅怨氣",en:"Even the fish can't handle your negativity"},
+  {zh:"你係咪冇嘢做？返去做嘢啦",en:"Do you have nothing to do? Go back to work"},
+  {zh:"唔好煩我啦，我都係一條鹹魚",en:"Stop bothering me, I'm just a salted fish too"},
+  {zh:"㩒完覺得好啲未？唔會㗎",en:"Feel better after clicking? You won't"},
+  {zh:"連條臭魚都被你煩到想遊走",en:"Even the stinky fish wants to swim away from you"},
+  {zh:"你老細知唔知你返工㩒魚？",en:"Does your boss know you're clicking fish at work?"}
+];
+var treehouseIdx=0;
+var fishQuoteIdx=0;
+var fishClickCount=0;
+var fishClickTimer=null;
+
+/* ===== HK隱私俚語（散佈在VOID星空周圍） ===== */
+var PRIVACY_SLANGS=[
+  "唔好話人知","收埋佢","秘撈","暗號","走鬼","匿埋","收聲",
+  "閉嘴啦","偷雞","暗渡陳倉","密底算盤","扮傻","裝聾","隱形",
+  "自己人先講","唔好周圍講","封嘴","滅口","走甩","隱世","消聲匿跡"
+];
+
+/* ===== 選詞表 ===== */
+var WORDS_CN=["啦","度","嘢","咩","靚","正","勁","型","食","飲","茶","奶","街","角","灣","塘","火","風","月","星","痴","癲","傻","懵","錢","人","仔","女","快","慢","高","肥"];
+var WORDS_EN=["strawberry","cherry","lemon","mango","chocolate","cheese","toast","cream","cookie","pudding","waffle","coffee","beer","bus","taxi","store","sofa","smart","cool","party","fire","block","chain","hash","key","coin","token","wallet","node","mesh","peer","proof"];
+
+var tapCount=0,loginPhase="idle",currentPage=0;
+var posts=[],nfts=[];
+var walletData=null;
+var expandedBun=-1;
+
+/* ===== D頁 VOID 星空引擎 ===== */
+var voidStars=[];
+
+function initVoidStars(){
+  var sky=document.getElementById("void-sky");
+  if(!sky)return;
+  sky.innerHTML="";
+  voidStars=[];
+  var W=sky.clientWidth||window.innerWidth;
+  var H=sky.clientHeight||(window.innerHeight-48);
+  var starChars=["✦","★","✶","✴","✹","⭐","✧","✷","✸","☆"];
+  var count=25+Math.floor(Math.random()*12);
+  for(var i=0;i<count;i++){
+    var size=14+Math.random()*22;
+    var el=document.createElement("div");
+    el.className="void-mini-star";
+    el.textContent=starChars[Math.floor(Math.random()*starChars.length)];
+    el.style.fontSize=size+"px";
+    el.style.left=(10+Math.random()*(W-40))+"px";
+    el.style.top=(10+Math.random()*(H-40))+"px";
+    el.style.animationDelay=(Math.random()*3)+"s";
+    el.style.animationDuration=(2+Math.random()*4)+"s";
+    el.dataset.edu=i%EDU_TOPICS.length;
+    sky.appendChild(el);
+    voidStars.push(el);
+  }
+  initPrivacySlangs();
+}
+
+function initPrivacySlangs(){
+  var container=document.getElementById("privacy-slang");
+  if(!container)return;
+  container.innerHTML="";
+  var W=container.clientWidth||window.innerWidth;
+  var H=container.clientHeight||(window.innerHeight-48);
+  for(var i=0;i<PRIVACY_SLANGS.length;i++){
+    var el=document.createElement("div");
+    el.className="privacy-word";
+    el.textContent=PRIVACY_SLANGS[i];
+    el.style.left=Math.random()*W*0.85+"px";
+    el.style.top=(20+Math.random()*(H-60))+"px";
+    el.style.animationDelay=(Math.random()*10)+"s";
+    el.style.animationDuration=(15+Math.random()*15)+"s";
+    el.style.opacity=0.06+Math.random()*0.1;
+    el.style.fontSize=(0.6+Math.random()*0.3)+"rem";
+    container.appendChild(el);
+  }
+}
+
+var currentEduIdx=-1;
+function openStarEdu(idx){
+  currentEduIdx=idx;
+  var t=EDU_TOPICS[idx];
+  document.getElementById("star-popup-icon").textContent=t.icon;
+  if(eduLang==="zh"){
+    document.getElementById("star-popup-title").textContent=t.title;
+    document.getElementById("star-popup-title-en").textContent=t.titleEn;
+    document.getElementById("star-popup-body").innerHTML=t.body.replace(/\n/g,"<br>");
+  }else{
+    document.getElementById("star-popup-title").textContent=t.titleEn;
+    document.getElementById("star-popup-title-en").textContent=t.title;
+    document.getElementById("star-popup-body").innerHTML=t.bodyEn.replace(/\n/g,"<br>");
+  }
+  document.getElementById("star-popup").classList.add("show");
+}
+function closeStarEdu(){document.getElementById("star-popup").classList.remove("show");currentEduIdx=-1}
+function toggleStarLang(){
+  eduLang=eduLang==="zh"?"en":"zh";
+  if(currentEduIdx>=0)openStarEdu(currentEduIdx);
+}
+
+/* ===== !!頁 退潮 + 臭海魚 ===== */
+var tideOut=false;
+
+function toggleTide(){
+  tideOut=!tideOut;
+  var waves=document.querySelectorAll(".wave");
+  var fish=document.getElementById("fish-zone");
+  var btn=document.getElementById("tide-btn");
+  if(tideOut){
+    waves.forEach(function(w,i){
+      w.style.transition="transform 2s ease-in-out, opacity 1.5s";
+      w.style.transform="translateY("+(60+i*15)+"%)";
+      w.style.opacity="0.3";
+    });
+    btn.textContent="漲潮 🌊";
+    setTimeout(function(){fish.classList.add("show")},800);
+  }else{
+    waves.forEach(function(w){
+      w.style.transition="transform 2s ease-in-out, opacity 1.5s";
+      w.style.transform="translateY(0)";
+      w.style.opacity="0.6";
+    });
+    btn.textContent="退潮 🌊";
+    fish.classList.remove("show");
+    closeTreehouse();
+  }
+}
+
+function openTreehouse(){
+  fishClickCount++;
+  if(fishClickTimer)clearTimeout(fishClickTimer);
+  fishClickTimer=setTimeout(function(){fishClickCount=0},3000);
+  var line;
+  if(fishClickCount>=4){
+    line=FISH_TOXIC[(fishClickCount-4)%FISH_TOXIC.length];
+  }else{
+    line=TREEHOUSE_LINES[treehouseIdx%TREEHOUSE_LINES.length];
+    treehouseIdx++;
+  }
+  document.getElementById("treehouse-text").textContent=line.zh;
+  document.getElementById("treehouse-en").textContent=line.en;
+  document.getElementById("treehouse-popup").classList.add("show");
+  addFishQuote();
+}
+function closeTreehouse(){document.getElementById("treehouse-popup").classList.remove("show")}
+
+function addFishQuote(){
+  var q=FISH_QUOTES[fishQuoteIdx%FISH_QUOTES.length];
+  fishQuoteIdx++;
+  var ticker=document.getElementById("fish-ticker");
+  var line=document.createElement("div");
+  line.className="fish-quote";
+  line.textContent=q.zh+"　　"+q.en;
+  line.style.animationDuration=(16+Math.random()*8)+"s";
+  ticker.appendChild(line);
+  if(ticker.children.length>5){ticker.removeChild(ticker.children[0])}
+}
+
+function openNiuma(){
+  document.getElementById("niuma-coin").classList.add("hidden");
+  document.getElementById("tea-content").classList.add("show");
+  renderWordGrid();
+  loadWalletInfo();
+}
+
+/* ===== 茶餐廳選詞錢包 ===== */
+var teaMode="cn";
+var pickedWords=[];
+var teaBossLines=[
+  "做乜啊？想開錢包？揀啲字先啦",
+  "揀多幾個字啦，唔好咁懶",
+  "哦你揀呢啲？都幾有性格喎",
+  "差唔多啦，再揀多個就夠",
+  "夠啦夠啦，我幫你整地址",
+  "揀英文都得㗎，我幫你翻譯",
+  "呢啲字拆開嚟就係你嘅地址",
+  "記住佢！唔見咗唔關我事"
+];
+
+function renderWordGrid(){
+  var grid=document.getElementById("word-grid");
+  var words=teaMode==="cn"?WORDS_CN:WORDS_EN;
+  var html="";
+  for(var i=0;i<words.length;i++){
+    var isPicked=pickedWords.indexOf(words[i])>=0;
+    html+='<span class="word-chip'+(isPicked?" picked":"")+'" data-word="'+words[i]+'">'+words[i]+'</span>';
+  }
+  grid.innerHTML=html;
+}
+
+function toggleWord(word){
+  var idx=pickedWords.indexOf(word);
+  if(idx>=0){
+    pickedWords.splice(idx,1);
+  }else{
+    if(pickedWords.length>=8){
+      bossSay("夠啦！最多揀8個字");
+      return;
+    }
+    pickedWords.push(word);
+  }
+  renderWordGrid();
+  updatePickedDisplay();
+  updateTeaBoss();
+}
+
+function updatePickedDisplay(){
+  var pw=document.getElementById("picked-words");
+  var pc=document.getElementById("picked-cangjie");
+  var pt=document.getElementById("picked-transliteration");
+  if(pickedWords.length===0){
+    pw.textContent="未揀字...";
+    pc.textContent="";
+    pt.textContent="";
+    return;
+  }
+  pw.textContent=pickedWords.join(" · ");
+  if(teaMode==="en"&&pickedWords.length>0){
+    invoke("transliterate_preview",{sentence:pickedWords.join(" ")}).then(function(r){
+      if(r.ok){
+        pt.textContent="→ "+r.transliterated;
+        if(r.mappings&&r.mappings.length>0){
+          pc.textContent=r.mappings.map(function(m){return m.eng+"→"+m.cant}).join(" | ");
         }
-    </script>
+      }
+    }).catch(function(){
+      pt.textContent="(離線模式)";
+    });
+  }else{
+    pc.textContent="";
+    pt.textContent="";
+  }
+}
+
+function updateTeaBoss(){
+  var n=pickedWords.length;
+  var line;
+  if(n===0)line=teaBossLines[0];
+  else if(n<3)line=teaBossLines[1];
+  else if(n<5)line=teaBossLines[2+Math.floor(Math.random()*2)];
+  else if(n<7)line=teaBossLines[4];
+  else line=teaBossLines[5+Math.floor(Math.random()*3)];
+  document.getElementById("tea-boss-text").textContent=line;
+}
+
+function generateAddress(){
+  if(pickedWords.length<2){
+    bossSay("最少揀兩個字先啦！");
+    return;
+  }
+  var sentence=pickedWords.join(" ");
+  invoke("create_address",{sentence:sentence}).then(function(r){
+    if(r.ok){
+      document.getElementById("addr-fire").textContent=r.fire_address;
+      document.getElementById("addr-card").textContent=r.card_address||"";
+      document.getElementById("addr-boss").textContent=r.boss;
+      document.getElementById("addr-result").classList.add("show");
+      document.getElementById("ws-status").textContent="已開通";
+      document.getElementById("ws-addr").textContent=r.fire_address.substring(0,20)+"...";
+      bossSay(r.boss);
+      if(r.transliterations&&r.transliterations.length>0){
+        var pt=document.getElementById("picked-transliteration");
+        pt.textContent=r.transliterations.map(function(m){return m.eng+"→"+m.cant}).join(" | ");
+      }
+      loadWalletInfo();
+    }else{
+      bossSay(r.boss||"出事啦");
+    }
+  }).catch(function(){
+    bossSay("離線模式，後端未連接");
+  });
+}
+
+function clearPicked(){
+  pickedWords=[];
+  renderWordGrid();
+  updatePickedDisplay();
+  updateTeaBoss();
+  document.getElementById("addr-result").classList.remove("show");
+}
+
+function loadWalletInfo(){
+  invoke("load_wallet").then(function(r){
+    if(r.ok){
+      walletData=r;
+      document.getElementById("ws-status").textContent="已開通";
+      document.getElementById("ws-bal").textContent=r.balance||"0";
+      document.getElementById("ws-txn").textContent=r.tx_count||"0";
+      if(r.cant_address)document.getElementById("ws-addr").textContent=r.cant_address.substring(0,20)+"...";
+      if(r.cant_address){
+        document.getElementById("wallet-addr").textContent=r.cant_address.substring(0,12);
+      }
+    }
+  }).catch(function(){});
+}
+
+/* ===== Invoke wrapper ===== */
+function invoke(cmd,args){
+  return new Promise(function(resolve,reject){
+    try{
+      if(window.__TAURI__&&window.__TAURI__.core){
+        window.__TAURI__.core.invoke(cmd,args||{}).then(function(r){
+          try{resolve(JSON.parse(r))}catch(e){resolve(r)}
+        }).catch(reject);
+        return;
+      }
+    }catch(e){}
+    reject("No Tauri");
+  });
+}
+
+function bossSay(msg){
+  var el=document.getElementById("boss-toast");
+  el.textContent=msg;el.style.opacity="1";
+  setTimeout(function(){el.style.opacity="0"},3000);
+}
+
+/* ===== Login flow ===== */
+function onTapBun(){
+  if(loginPhase!=="idle"&&loginPhase!=="tapping")return;
+  loginPhase="tapping";tapCount++;
+  invoke("tap_logic").catch(function(){});
+  var bun=document.getElementById("bun-wrap");
+  var coin=document.createElement("span");coin.className="coin-fly";coin.textContent="🪙";
+  coin.style.left=(40+Math.random()*120)+"px";coin.style.top="0px";
+  bun.appendChild(coin);setTimeout(function(){coin.remove()},700);
+  var p=document.createElement("div");p.className="tap-pulse";
+  bun.querySelector(".bun-body").appendChild(p);setTimeout(function(){p.remove()},400);
+  document.getElementById("tap-hint").textContent=SOUNDS[tapCount%SOUNDS.length]+"~ ("+tapCount+")";
+  if(tapCount>=5){bun.classList.add("duang");setTimeout(startDuang,300)}
+}
+
+function startDuang(){
+  loginPhase="duang";
+  document.getElementById("login-screen").classList.add("phase-duang");
+  document.getElementById("bun-wrap").style.display="none";
+  document.getElementById("tap-hint").style.display="none";
+  var dt=document.getElementById("duang-text");dt.classList.add("show");
+  setTimeout(function(){dt.classList.remove("show");dt.style.display="none";startLottery()},2000);
+}
+
+function startLottery(){
+  loginPhase="lottery";
+  document.getElementById("peer-section").classList.add("show");
+  var ticker=document.getElementById("ticker-bar");ticker.classList.add("show");
+  var rq=[];for(var i=0;i<6;i++)rq.push(QUOTES[Math.floor(Math.random()*QUOTES.length)]);
+  document.getElementById("ticker-text").textContent=rq.join("　　　");
+  var ce=document.getElementById("code-rain"),ct="";
+  for(var i=0;i<8;i++){ct+=CODE_FRAGS[Math.floor(Math.random()*CODE_FRAGS.length)]+"　"+QUOTES[Math.floor(Math.random()*QUOTES.length)].substring(0,6)+"　"}
+  ce.textContent=ct;
+  var display=document.getElementById("peer-id-display"),rc=0;
+  var iv=setInterval(function(){
+    var chars="";for(var i=0;i<6;i++){
+      if(i>=6-Math.floor(rc/5))chars+=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+      else chars+="？";
+    }
+    display.textContent=chars;rc++;
+    if(rc>=30){clearInterval(iv);genName().then(function(name){
+      display.textContent="";
+      var ne=document.getElementById("peer-name");ne.textContent=name;ne.classList.add("show");
+      setTimeout(startFly,2500);
+    })}
+  },80);
+}
+
+function genName(){
+  return new Promise(function(resolve){
+    invoke("tap_logic").then(function(r){
+      var seed=0;for(var i=0;i<r.length;i++)seed+=r.charCodeAt(i);
+      resolve(buildName(seed));
+    }).catch(function(){resolve(buildName(Date.now()))});
+  });
+}
+function buildName(seed){
+  var moods=["絕望的","焦躁的","虛無的","開心的","驚到震的","嘔爆的","期待的","無感的","好心情","煩到爆的","躺平的","衝動的","癲咗的","暴走的","憂鬱的","佛系"];
+  var places=["門口","天台","後巷","樓梯口","茶記","巴士站","地鐵口","天橋底","屋企","公司","街市","冰室","大牌檔","便利店"];
+  var people=["OT仔","打工人","菠蘿油","絲襪奶茶","巴士阿叔","收銀姐姐","外賣仔","保安叔叔","汪阿姐","茶餐廳夥計","清潔阿姐","速遞員","IT狗","設計師","實習生","老細"];
+  var r1=seed%moods.length;
+  var r2=Math.floor(seed/17)%places.length;
+  var r3=Math.floor(seed/31)%people.length;
+  var styles=[
+    moods[r1]+people[r3],
+    places[r2]+moods[r1]+people[r3],
+    moods[r1]+places[r2]+people[r3],
+    places[r2]+"嘅"+people[r3]
+  ];
+  return styles[Math.floor(seed/7)%styles.length];
+}
+
+function startFly(){
+  loginPhase="flying";
+  var ne=document.getElementById("peer-name"),rect=ne.getBoundingClientRect();
+  var c=document.getElementById("flying-circle");c.style.display="flex";c.textContent="O";
+  c.style.left=(rect.left+rect.width/2-30)+"px";c.style.top=(rect.top-10)+"px";
+  document.getElementById("peer-section").style.opacity="0";
+  setTimeout(function(){
+    c.style.transition="all 1s cubic-bezier(.25,.1,.25,1)";
+    c.style.left="12px";c.style.top="6px";c.style.width="36px";c.style.height="36px";c.style.fontSize="1rem";
+    document.getElementById("login-screen").style.background="var(--milk)";
+    document.getElementById("login-screen").style.opacity="0";
+  },200);
+  setTimeout(function(){c.textContent="D";c.style.background="#1a1a2e"},1500);
+  setTimeout(function(){
+    c.style.display="none";
+    document.getElementById("login-screen").style.display="none";
+    document.getElementById("ticker-bar").classList.remove("show");
+    document.getElementById("main-app").classList.add("show");
+    loginPhase="done";
+    initVoidStars();
+    loadWalletInfo();
+  },2200);
+}
+
+/* ===== Navigation ===== */
+document.querySelectorAll(".nav-letter").forEach(function(el){
+  el.addEventListener("click",function(){switchPage(parseInt(el.dataset.page))});
+});
+function switchPage(idx){
+  currentPage=idx;
+  document.getElementById("pages").style.transform="translateX(-"+idx*100+"vw)";
+  document.querySelectorAll(".nav-letter").forEach(function(el,i){el.classList.toggle("active",i===idx)});
+  if(idx===1&&voidStars.length===0)initVoidStars();
+}
+
+/* ===== Swipe + Bun Drag (jelly physics) ===== */
+var touchSX=0,touchSY=0;
+var bunDrag={active:false,el:null,idx:-1,startX:0,startY:0,curX:0,curY:0,vx:0,vy:0,lastX:0,lastY:0,origRect:null,placeholder:null};
+var justDragged=false;
+
+function startBunDrag(el,idx,x,y){
+  var rect=el.getBoundingClientRect();
+  bunDrag.origRect={left:rect.left,top:rect.top,width:rect.width,height:rect.height};
+  bunDrag.active=true;
+  bunDrag.idx=idx;
+  bunDrag.startX=x;bunDrag.startY=y;
+  bunDrag.curX=x;bunDrag.curY=y;
+  bunDrag.lastX=x;bunDrag.lastY=y;
+  bunDrag.vx=0;bunDrag.vy=0;
+  var ph=document.createElement("div");
+  ph.style.width=rect.width+"px";ph.style.height=rect.height+"px";
+  ph.style.visibility="hidden";ph.style.display="inline-block";
+  el.parentNode.insertBefore(ph,el);
+  bunDrag.placeholder=ph;
+  bunDrag.el=el;
+  el.classList.add("dragging");
+  el.style.left=rect.left+"px";el.style.top=rect.top+"px";
+  el.style.width=rect.width+"px";el.style.height=rect.height+"px";
+}
+
+function moveBunDrag(x,y){
+  if(!bunDrag.active)return;
+  bunDrag.vx=x-bunDrag.lastX;
+  bunDrag.vy=y-bunDrag.lastY;
+  bunDrag.lastX=x;bunDrag.lastY=y;
+  bunDrag.curX=x;bunDrag.curY=y;
+  var dx=x-bunDrag.startX;
+  var dy=y-bunDrag.startY;
+  var el=bunDrag.el;
+  el.style.left=(bunDrag.origRect.left+dx)+"px";
+  el.style.top=(bunDrag.origRect.top+dy)+"px";
+  var speed=Math.sqrt(bunDrag.vx*bunDrag.vx+bunDrag.vy*bunDrag.vy);
+  var squish=Math.min(speed/12,0.4);
+  if(Math.abs(bunDrag.vy)>Math.abs(bunDrag.vx)){
+    el.style.transform="scale("+(1-squish*0.4).toFixed(3)+","+(1+squish).toFixed(3)+")";
+  }else{
+    el.style.transform="scale("+(1+squish).toFixed(3)+","+(1-squish*0.4).toFixed(3)+")";
+  }
+  var mz=document.getElementById("mint-zone");
+  if(bunDrag.origRect.top+dy<110&&!posts[bunDrag.idx].minted){mz.classList.add("show")}
+  else{mz.classList.remove("show")}
+  var wall=document.getElementById("bun-wall");
+  var others=wall.querySelectorAll(".mini-bun:not(.dragging)");
+  var cx=bunDrag.origRect.left+dx+bunDrag.origRect.width/2;
+  var cy=bunDrag.origRect.top+dy+bunDrag.origRect.height/2;
+  for(var oi=0;oi<others.length;oi++){
+    var ob=others[oi];
+    var or2=ob.getBoundingClientRect();
+    if(cx>or2.left&&cx<or2.right&&cy>or2.top&&cy<or2.bottom){
+      var otherIdx=parseInt(ob.dataset.bun);
+      if(otherIdx!==bunDrag.idx){
+        var tmp=posts[bunDrag.idx];
+        posts[bunDrag.idx]=posts[otherIdx];
+        posts[otherIdx]=tmp;
+        bunDrag.idx=otherIdx;
+        var allBuns=wall.querySelectorAll(".mini-bun");
+        for(var ri=0;ri<allBuns.length;ri++){
+          if(!allBuns[ri].classList.contains("dragging")){
+            var p=posts[ri];
+            allBuns[ri].dataset.bun=ri;
+            allBuns[ri].className="mini-bun"+(p.minted?" has-nft":"");
+          }
+        }
+        break;
+      }
+    }
+  }
+}
+
+function endBunDrag(){
+  if(!bunDrag.active)return;
+  justDragged=true;
+  setTimeout(function(){justDragged=false},50);
+  var el=bunDrag.el;
+  var dy=bunDrag.curY-bunDrag.startY;
+  var moved=Math.abs(bunDrag.curX-bunDrag.startX)+Math.abs(dy);
+  var nearTop=(bunDrag.origRect.top+dy)<110;
+  document.getElementById("mint-zone").classList.remove("show");
+  if(bunDrag.placeholder&&bunDrag.placeholder.parentNode){
+    bunDrag.placeholder.parentNode.removeChild(bunDrag.placeholder);
+  }
+  bunDrag.placeholder=null;
+  el.classList.remove("dragging");
+  el.style.position="";el.style.left="";el.style.top="";el.style.width="";el.style.height="";el.style.transform="";
+  if(nearTop&&!posts[bunDrag.idx].minted){
+    el.classList.add("mint-fly");
+    var mintIdx=bunDrag.idx;
+    mintBun(mintIdx);
+    setTimeout(function(){renderBuns()},700);
+  }else if(moved>5){
+    el.classList.add("duang-back");
+    setTimeout(function(){el.classList.remove("duang-back")},600);
+  }else{
+    expandBun(bunDrag.idx);
+  }
+  bunDrag.active=false;bunDrag.el=null;bunDrag.idx=-1;
+}
+
+function mintBun(idx){
+  var post=posts[idx];
+  if(!post||post.minted)return;
+  post.minted=true;
+  invoke("wallet_sign",{data:"mint:"+post.fullHash}).then(function(r){
+    if(r.ok)bossSay(r.boss);
+    nfts.unshift({hash:post.hash,fullHash:post.fullHash,text:post.text,time:post.time,mintTime:new Date().toLocaleTimeString(),price:0,listed:false,owner:"me",sig:r.sig_cant||""});
+    renderBuns();renderNFTs();showStatus("truth-status","DUANG! NFT 鑄造成功！");
+  }).catch(function(){
+    nfts.unshift({hash:post.hash,fullHash:post.fullHash,text:post.text,time:post.time,mintTime:new Date().toLocaleTimeString(),price:0,listed:false,owner:"me",sig:""});
+    renderBuns();renderNFTs();showStatus("truth-status","DUANG! NFT 鑄造成功（離線）");
+  });
+}
+
+document.addEventListener("touchstart",function(e){
+  if(loginPhase!=="done")return;
+  touchSX=e.touches[0].clientX;touchSY=e.touches[0].clientY;
+  var bun=e.target.closest(".mini-bun");
+  if(bun&&currentPage===0){
+    e.preventDefault();
+    startBunDrag(bun,parseInt(bun.dataset.bun),e.touches[0].clientX,e.touches[0].clientY);
+  }
+},{passive:false});
+document.addEventListener("touchmove",function(e){
+  if(bunDrag.active){e.preventDefault();moveBunDrag(e.touches[0].clientX,e.touches[0].clientY)}
+},{passive:false});
+document.addEventListener("touchend",function(e){
+  if(bunDrag.active){endBunDrag();return}
+  if(loginPhase!=="done")return;
+  var dx=e.changedTouches[0].clientX-touchSX;
+  if(Math.abs(dx)>60){if(dx<0&&currentPage<4)switchPage(currentPage+1);if(dx>0&&currentPage>0)switchPage(currentPage-1)}
+});
+
+var mDown=false,mSX=0;
+document.addEventListener("mousedown",function(e){
+  if(loginPhase!=="done")return;
+  mDown=true;mSX=e.clientX;
+  var bun=e.target.closest(".mini-bun");
+  if(bun&&currentPage===0){
+    e.preventDefault();
+    startBunDrag(bun,parseInt(bun.dataset.bun),e.clientX,e.clientY);
+  }
+});
+document.addEventListener("mousemove",function(e){
+  if(bunDrag.active){e.preventDefault();moveBunDrag(e.clientX,e.clientY)}
+});
+document.addEventListener("mouseup",function(e){
+  if(bunDrag.active){endBunDrag();mDown=false;return}
+  if(!mDown)return;mDown=false;
+  var dx=e.clientX-mSX;
+  if(Math.abs(dx)>80){if(dx<0&&currentPage<4)switchPage(currentPage+1);if(dx>0&&currentPage>0)switchPage(currentPage-1)}
+});
+
+/* ===== Mini Bun Posts ===== */
+function renderBuns(){
+  var wall=document.getElementById("bun-wall");
+  var html="";
+  for(var i=0;i<posts.length;i++){
+    var p=posts[i];
+    html+='<div class="mini-bun'+(p.minted?" has-nft":"")+'" data-bun="'+i+'"></div>';
+  }
+  wall.innerHTML=html;
+}
+
+function expandBun(idx){
+  if(idx<0||idx>=posts.length)return;
+  expandedBun=idx;
+  var p=posts[idx];
+  document.getElementById("bun-expand-num").textContent=(p.minted?"[NFT] ":"")+(p.sig?"[signed]":"");
+  document.getElementById("bun-expand-text").textContent=p.text;
+  document.getElementById("bun-expand-hash").textContent=p.hash;
+  document.getElementById("bun-expand-meta").textContent=p.time+" | "+p.votes+" 撐";
+  document.getElementById("bun-expand").classList.add("show");
+}
+
+function closeBunExpand(){
+  expandedBun=-1;
+  document.getElementById("bun-expand").classList.remove("show");
+}
+
+function voteFromExpand(){
+  if(expandedBun<0)return;
+  posts[expandedBun].votes++;
+  invoke("wallet_sign",{data:"vote:"+posts[expandedBun].fullHash}).then(function(r){
+    if(r.ok)bossSay(r.boss);
+  }).catch(function(){});
+  showStatus("truth-status","撐！+1");
+  expandBun(expandedBun);
+}
+
+function showStatus(id,msg){
+  var el=document.getElementById(id);
+  el.textContent=msg;
+  setTimeout(function(){el.textContent=""},3000);
+}
+
+function submitTruth(){
+  var input=document.getElementById("truth-input"),text=input.value.trim();
+  if(!text)return;
+  var enc=new TextEncoder();
+  crypto.subtle.digest("SHA-256",enc.encode(text)).then(function(buf){
+    var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+    var short=hash.slice(0,16)+"...";
+    invoke("wallet_sign",{data:"post:"+hash}).then(function(r){
+      if(r.ok)bossSay(r.boss);
+      posts.unshift({hash:short,fullHash:hash,text:text,time:new Date().toLocaleTimeString(),votes:0,minted:false,sig:r.sig_cant||""});
+      input.value="";showStatus("truth-status","菠蘿包出爐！");renderBuns();
+    }).catch(function(){
+      posts.unshift({hash:short,fullHash:hash,text:text,time:new Date().toLocaleTimeString(),votes:0,minted:false,sig:""});
+      input.value="";showStatus("truth-status","菠蘿包出爐！（離線）");renderBuns();
+    });
+  });
+}
+
+/* ===== NFTs ===== */
+function renderNFTs(){
+  var list=document.getElementById("nft-list");
+  var empty=document.getElementById("nft-empty");
+  if(nfts.length===0){empty.style.display="block";list.innerHTML="";return}
+  empty.style.display="none";
+  var html="";
+  for(var i=0;i<nfts.length;i++){
+    var n=nfts[i];
+    html+='<div class="nft-card nft-appear">'
+      +'<div class="nft-hash">'+n.hash+'</div>'
+      +'<div class="nft-time">鑄造: '+n.mintTime+(n.sig?' | sig: '+n.sig:'')+'</div>'
+      +'<div class="nft-price-row">';
+    if(n.listed){
+      html+='<span style="font-weight:700;color:var(--dark)">$'+n.price+'</span>'
+        +'<button class="nft-btn nft-btn-delist" data-delist="'+i+'">下架</button>'
+        +'<span class="nft-status">上架中</span>';
+    }else{
+      html+='<input class="nft-price-input" id="price-'+i+'" type="number" placeholder="定價" min="1" />'
+        +'<button class="nft-btn nft-btn-list" data-list="'+i+'">上架賣</button>';
+    }
+    html+='</div></div>';
+  }
+  list.innerHTML=html;
+}
+
+function listNFT(idx){
+  var inp=document.getElementById("price-"+idx);
+  var price=parseInt(inp?inp.value:0);
+  if(!price||price<=0){showStatus("nft-status","定個價先啦！");return}
+  invoke("wallet_sign",{data:"list:"+nfts[idx].fullHash+":"+price}).then(function(r){
+    if(r.ok)bossSay(r.boss);
+    nfts[idx].price=price;nfts[idx].listed=true;showStatus("nft-status","已上架！");renderNFTs();
+  }).catch(function(){
+    nfts[idx].price=price;nfts[idx].listed=true;showStatus("nft-status","已上架！（離線）");renderNFTs();
+  });
+}
+function delistNFT(idx){
+  invoke("wallet_sign",{data:"delist:"+nfts[idx].fullHash}).then(function(r){if(r.ok)bossSay(r.boss)}).catch(function(){});
+  nfts[idx].listed=false;nfts[idx].price=0;showStatus("nft-status","已下架");renderNFTs();
+}
+
+/* ===== Event listeners ===== */
+document.getElementById("truth-input").addEventListener("keydown",function(e){if(e.key==="Enter")submitTruth()});
+document.getElementById("bun-wrap").addEventListener("click",function(){onTapBun()});
+document.getElementById("truth-btn").addEventListener("click",function(){submitTruth()});
+document.getElementById("bun-expand-close").addEventListener("click",closeBunExpand);
+document.getElementById("btn-vote-expand").addEventListener("click",voteFromExpand);
+
+document.getElementById("mode-cn").addEventListener("click",function(){
+  teaMode="cn";
+  document.getElementById("mode-cn").classList.add("active");
+  document.getElementById("mode-en").classList.remove("active");
+  pickedWords=[];renderWordGrid();updatePickedDisplay();updateTeaBoss();
+});
+document.getElementById("mode-en").addEventListener("click",function(){
+  teaMode="en";
+  document.getElementById("mode-en").classList.add("active");
+  document.getElementById("mode-cn").classList.remove("active");
+  pickedWords=[];renderWordGrid();updatePickedDisplay();
+  document.getElementById("tea-boss-text").textContent="揀英文都得㗎，我幫你翻譯做粵語再拆倉頡";
+});
+document.getElementById("btn-gen-addr").addEventListener("click",generateAddress);
+document.getElementById("btn-clear-pick").addEventListener("click",clearPicked);
+document.getElementById("star-popup-close").addEventListener("click",closeStarEdu);
+document.getElementById("star-popup-lang").addEventListener("click",toggleStarLang);
+document.getElementById("niuma-coin").addEventListener("click",openNiuma);
+document.getElementById("tide-btn").addEventListener("click",toggleTide);
+document.getElementById("fish-zone").addEventListener("click",openTreehouse);
+document.getElementById("treehouse-close").addEventListener("click",closeTreehouse);
+
+document.addEventListener("click",function(e){
+  if(justDragged)return;
+  var bun=e.target.closest(".mini-bun");
+  if(bun){expandBun(parseInt(bun.dataset.bun));return}
+  var listBtn=e.target.closest("[data-list]");
+  if(listBtn){listNFT(parseInt(listBtn.dataset.list));return}
+  var delistBtn=e.target.closest("[data-delist]");
+  if(delistBtn){delistNFT(parseInt(delistBtn.dataset.delist));return}
+  var star=e.target.closest(".void-mini-star");
+  if(star){openStarEdu(parseInt(star.dataset.edu));return}
+  var wordChip=e.target.closest(".word-chip");
+  if(wordChip){toggleWord(wordChip.dataset.word);return}
+});
+</script>
 </body>
 </html>

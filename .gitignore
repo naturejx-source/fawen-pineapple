@@ -3,3 +3,15 @@
 .env
 *.bin
 secret_data*
+
+# Rust
+**/target/
+**/*.rs.bk
+
+# Tauri
+fire-tauri/src-tauri/gen/
+fire-tauri/src-tauri/target/
+
+# OS
+.DS_Store
+Thumbs.db
