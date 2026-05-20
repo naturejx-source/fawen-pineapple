@@ -1,4 +1,4 @@
-# FIRE:// Protocol (發瘟菠蘿)
+﻿# FIRE:// Protocol (發瘟菠蘿)
 
 > **Cultural Cryptography meets Privacy-Preserving DAO on Midnight Network**
 >
@@ -230,4 +230,14 @@ We have a working Tauri desktop app with 4 custom Rust crates. Looking for:
 
 ## License
 
-MIT
+Copyright (C) 2024-2026 WU, JINXIA (Rucia Woo)
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+
+You are free to use, modify, and distribute this software under the terms of the AGPL-3.0.
+If you deploy a modified version as a network service, you MUST make the source code available.
+
+See [LICENSE](./LICENSE) for full terms.
+
+Creative content (word libraries, cultural references, UI text) is additionally protected under
+**CC BY-NC-SA 4.0** — commercial use of the cultural/linguistic content requires written permission.
