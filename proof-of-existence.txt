@@ -1,0 +1,18 @@
+﻿FIRE:// Protocol Suite — Proof of Existence
+============================================
+Timestamp: 2026-05-20 17:20:54 UTC+8
+Author: WU, JINXIA (Rucia Woo)
+
+Repository Commit Hashes (SHA-1):
+  fawen-pineapple : 7bcc9739d41d8e6de9621b71718d646bdadbd3d1 2026-05-20 17:16:37 +0800
+  web3-ux-contracts : 78e45400cb0e5e4b543f18873d5621f4dc6c6158 2026-05-20 14:33:44 +0800
+  niuma-web3-lab : 22a930dd4398a872973c72d9dde748bc77e5238f 2026-05-20 14:33:44 +0800
+  niuma-party-godot : a5a413f295c8637c0afdbcfad9c3fa9e3a61f5b9 2026-05-20 17:16:37 +0800
+  cangjie-ai : 84062482017fac2b544024259fff67d0bbc16556 2026-05-20 17:16:38 +0800
+  ollama-ux-personas : a7174018fcb38351ab05d0caae7b2774134a0133 2026-05-20 17:16:37 +0800
+  niuma-nlp-research : c18484066cc007de16f9869c57111f1cf3ec36da 2026-05-20 17:16:38 +0800
+
+This document certifies that all above repositories existed with the given
+commit hashes at the time of OpenTimestamps stamping.
+
+License: AGPL-3.0 (code) + CC BY-NC-SA 4.0 (creative content)
