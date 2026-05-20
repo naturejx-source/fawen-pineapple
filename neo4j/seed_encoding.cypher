@@ -1,0 +1,114 @@
+// FIRE:// Protocol — Base32 Cangjie Radicals + Base64 Hexagrams
+// Copyright (C) 2024-2026 WU, JINXIA (Rucia Woo)
+
+// === 24 Cangjie Radicals (Base32 slots 0-23) ===
+CREATE (:Radical:Base32Slot {char: '日', index: 0, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '月', index: 1, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '金', index: 2, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '木', index: 3, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '水', index: 4, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '火', index: 5, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '土', index: 6, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '竹', index: 7, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '戈', index: 8, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '十', index: 9, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '大', index: 10, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '中', index: 11, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '一', index: 12, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '弓', index: 13, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '人', index: 14, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '心', index: 15, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '手', index: 16, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '口', index: 17, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '尸', index: 18, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '廿', index: 19, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '山', index: 20, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '女', index: 21, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '田', index: 22, type: 'cangjie'});
+CREATE (:Radical:Base32Slot {char: '難', index: 23, type: 'cangjie'});
+
+// === 8 Trigram slots (Base32 slots 24-31) ===
+CREATE (:Base32Slot {char: '乾', index: 24, type: 'trigram'});
+CREATE (:Base32Slot {char: '坤', index: 25, type: 'trigram'});
+CREATE (:Base32Slot {char: '震', index: 26, type: 'trigram'});
+CREATE (:Base32Slot {char: '巽', index: 27, type: 'trigram'});
+CREATE (:Base32Slot {char: '坎', index: 28, type: 'trigram'});
+CREATE (:Base32Slot {char: '離', index: 29, type: 'trigram'});
+CREATE (:Base32Slot {char: '艮', index: 30, type: 'trigram'});
+CREATE (:Base32Slot {char: '兌', index: 31, type: 'trigram'});
+
+// === Link Trigram nodes to their Base32 encoding slots ===
+MATCH (t:Trigram {name: '乾'}), (b:Base32Slot {index: 24}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '坤'}), (b:Base32Slot {index: 25}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '震'}), (b:Base32Slot {index: 26}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '巽'}), (b:Base32Slot {index: 27}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '坎'}), (b:Base32Slot {index: 28}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '離'}), (b:Base32Slot {index: 29}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '艮'}), (b:Base32Slot {index: 30}) CREATE (t)-[:ENCODES_AS]->(b);
+MATCH (t:Trigram {name: '兌'}), (b:Base32Slot {index: 31}) CREATE (t)-[:ENCODES_AS]->(b);
+
+// === 64 Hexagrams (Base64 encoding) ===
+CREATE (:Hexagram {name: '坤', index: 0});
+CREATE (:Hexagram {name: '剝', index: 1});
+CREATE (:Hexagram {name: '比', index: 2});
+CREATE (:Hexagram {name: '觀', index: 3});
+CREATE (:Hexagram {name: '豫', index: 4});
+CREATE (:Hexagram {name: '晉', index: 5});
+CREATE (:Hexagram {name: '萃', index: 6});
+CREATE (:Hexagram {name: '否', index: 7});
+CREATE (:Hexagram {name: '謙', index: 8});
+CREATE (:Hexagram {name: '艮', index: 9});
+CREATE (:Hexagram {name: '蹇', index: 10});
+CREATE (:Hexagram {name: '漸', index: 11});
+CREATE (:Hexagram {name: '小過', index: 12});
+CREATE (:Hexagram {name: '旅', index: 13});
+CREATE (:Hexagram {name: '咸', index: 14});
+CREATE (:Hexagram {name: '遯', index: 15});
+CREATE (:Hexagram {name: '師', index: 16});
+CREATE (:Hexagram {name: '蒙', index: 17});
+CREATE (:Hexagram {name: '坎', index: 18});
+CREATE (:Hexagram {name: '渙', index: 19});
+CREATE (:Hexagram {name: '解', index: 20});
+CREATE (:Hexagram {name: '未濟', index: 21});
+CREATE (:Hexagram {name: '困', index: 22});
+CREATE (:Hexagram {name: '訟', index: 23});
+CREATE (:Hexagram {name: '升', index: 24});
+CREATE (:Hexagram {name: '蠱', index: 25});
+CREATE (:Hexagram {name: '井', index: 26});
+CREATE (:Hexagram {name: '巽', index: 27});
+CREATE (:Hexagram {name: '恆', index: 28});
+CREATE (:Hexagram {name: '鼎', index: 29});
+CREATE (:Hexagram {name: '大過', index: 30});
+CREATE (:Hexagram {name: '姤', index: 31});
+CREATE (:Hexagram {name: '復', index: 32});
+CREATE (:Hexagram {name: '頤', index: 33});
+CREATE (:Hexagram {name: '屯', index: 34});
+CREATE (:Hexagram {name: '益', index: 35});
+CREATE (:Hexagram {name: '震', index: 36});
+CREATE (:Hexagram {name: '噬嗑', index: 37});
+CREATE (:Hexagram {name: '隨', index: 38});
+CREATE (:Hexagram {name: '無妄', index: 39});
+CREATE (:Hexagram {name: '明夷', index: 40});
+CREATE (:Hexagram {name: '賁', index: 41});
+CREATE (:Hexagram {name: '既濟', index: 42});
+CREATE (:Hexagram {name: '家人', index: 43});
+CREATE (:Hexagram {name: '豐', index: 44});
+CREATE (:Hexagram {name: '離', index: 45});
+CREATE (:Hexagram {name: '革', index: 46});
+CREATE (:Hexagram {name: '同人', index: 47});
+CREATE (:Hexagram {name: '臨', index: 48});
+CREATE (:Hexagram {name: '損', index: 49});
+CREATE (:Hexagram {name: '節', index: 50});
+CREATE (:Hexagram {name: '中孚', index: 51});
+CREATE (:Hexagram {name: '歸妹', index: 52});
+CREATE (:Hexagram {name: '睽', index: 53});
+CREATE (:Hexagram {name: '兌', index: 54});
+CREATE (:Hexagram {name: '履', index: 55});
+CREATE (:Hexagram {name: '泰', index: 56});
+CREATE (:Hexagram {name: '大畜', index: 57});
+CREATE (:Hexagram {name: '需', index: 58});
+CREATE (:Hexagram {name: '大壯', index: 59});
+CREATE (:Hexagram {name: '小畜', index: 60});
+CREATE (:Hexagram {name: '大有', index: 61});
+CREATE (:Hexagram {name: '夬', index: 62});
+CREATE (:Hexagram {name: '乾', index: 63});
