@@ -226,6 +226,9 @@ body{font-family:'Segoe UI',sans-serif;overflow:hidden;height:100vh;width:100vw;
     <span class="nav-letter" data-page="4">!</span>
     <span id="nav-title">菠蘿DAO</span>
     <span id="wallet-addr" style="font-size:.6rem;color:#B8860B;margin-left:8px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <button id="mm-btn" onclick="connectMetaMask()" style="margin-left:auto;padding:4px 10px;border:2px solid #E6851A;border-radius:8px;background:#FFF;color:#E6851A;font-size:.7rem;font-weight:700;cursor:pointer;white-space:nowrap">🦊 EVM</button>
+    <button id="phantom-btn" onclick="connectPhantomSolana()" style="margin-left:4px;padding:4px 10px;border:2px solid #9C7CB5;border-radius:8px;background:#FFF;color:#7B1FA2;font-size:.7rem;font-weight:700;cursor:pointer;white-space:nowrap">👻 SOL</button>
+    <span id="mm-addr" style="font-size:.55rem;color:#E6851A;margin-left:4px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:none"></span>
   </div>
   <div id="boss-toast" style="position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:var(--dark);color:var(--gold);padding:10px 24px;border-radius:20px;font-size:.85rem;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .3s;z-index:200;pointer-events:none;max-width:90vw;text-align:center"></div>
   <div id="pages">
@@ -1159,6 +1162,117 @@ document.addEventListener("click",function(e){
   var wordChip=e.target.closest(".word-chip");
   if(wordChip){toggleWord(wordChip.dataset.word);return}
 });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.min.js"></script>
+<script>
+/* ===== Multi-Wallet: MetaMask(EVM) + Phantom(Solana) + FIRE本地 ===== */
+var mmAccount=null;
+var pineappleContract=null;
+var solanaConnected=false;
+var solanaPublicKey=null;
+var PINEAPPLE_ABI=[
+  "function mint(string calldata contentHash) external returns (uint256)",
+  "function totalMinted() external view returns (uint256)",
+  "function hashOf(uint256 tokenId) external view returns (string)",
+  "event PineappleMinted(address indexed to, uint256 indexed tokenId, string contentHash)"
+];
+var PINEAPPLE_ADDR="0x5E059752e4a6a51A88Ba759c77D725B681224af9";
+var ARB_SEPOLIA_CHAIN="0xaa36a7";
+
+/* --- MetaMask (EVM / Ethereum Sepolia) --- */
+async function connectMetaMask(){
+  try{
+    if(typeof window.ethereum==="undefined"||!window.ethereum.isMetaMask){
+      showStatus("truth-status","未偵測到 MetaMask 🦊（本地錢包照常運作）");
+      return;
+    }
+    var accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+    mmAccount=accounts[0];
+    document.getElementById("mm-btn").textContent="🦊 "+mmAccount.slice(0,6)+".."+mmAccount.slice(-4);
+    document.getElementById("mm-btn").style.background="#FFF3E0";
+    bossSay("嘩，你有狐狸錢包喎，幾潮啊");
+    try{
+      await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:ARB_SEPOLIA_CHAIN}]});
+    }catch(switchErr){
+      if(switchErr.code===4902){
+        try{
+          await window.ethereum.request({method:"wallet_addEthereumChain",params:[{
+            chainId:ARB_SEPOLIA_CHAIN,chainName:"Ethereum Sepolia",
+            nativeCurrency:{name:"ETH",symbol:"ETH",decimals:18},
+            rpcUrls:["https://rpc.sepolia.org"],
+            blockExplorerUrls:["https://sepolia.etherscan.io"]
+          }]});
+        }catch(e){showStatus("truth-status","無法添加 Arbitrum Sepolia");}
+      }
+    }
+    if(PINEAPPLE_ADDR){
+      var provider=new ethers.BrowserProvider(window.ethereum);
+      var signer=await provider.getSigner();
+      pineappleContract=new ethers.Contract(PINEAPPLE_ADDR,PINEAPPLE_ABI,signer);
+      showStatus("truth-status","MetaMask 已連接 Ethereum Sepolia ✓");
+    }else{
+      showStatus("truth-status","MetaMask 已連接（合約待部署，離線模式）");
+    }
+  }catch(err){
+    showStatus("truth-status","MetaMask 連接失敗，本地錢包照常運作");
+  }
+}
+
+/* --- Phantom (Solana) --- */
+async function connectPhantomSolana(){
+  try{
+    if(typeof window.solana==="undefined"||!window.solana.isPhantom){
+      showStatus("truth-status","未偵測到 Phantom 👻（本地錢包照常運作）");
+      return;
+    }
+    var resp=await window.solana.connect();
+    solanaConnected=true;
+    solanaPublicKey=resp.publicKey.toString();
+    document.getElementById("phantom-btn").textContent="👻 "+solanaPublicKey.slice(0,4)+".."+solanaPublicKey.slice(-4);
+    document.getElementById("phantom-btn").style.background="#E8D5F5";
+    showStatus("truth-status","Phantom Solana 已連接 ✓");
+    bossSay("嘩，你用鬼魂錢包喎，Solana 識貨");
+  }catch(err){
+    showStatus("truth-status","Phantom 連接失敗，本地錢包照常運作");
+    solanaConnected=false;
+  }
+}
+
+/* --- 鏈上 Mint (EVM only, 有防護) --- */
+async function mintOnChain(contentHash){
+  if(!pineappleContract||!mmAccount){return null}
+  try{
+    showStatus("truth-status","鏈上鑄造中（MetaMask）...");
+    var tx=await pineappleContract.mint(contentHash);
+    showStatus("truth-status","等待確認...");
+    var receipt=await tx.wait();
+    var tokenId=null;
+    for(var i=0;i<receipt.logs.length;i++){
+      try{
+        var parsed=pineappleContract.interface.parseLog({topics:receipt.logs[i].topics,data:receipt.logs[i].data});
+        if(parsed&&parsed.name==="PineappleMinted"){tokenId=parsed.args[1].toString();break}
+      }catch(e){}
+    }
+    showStatus("truth-status","DUANG! 鏈上 NFT #"+tokenId+" 鑄造成功！🎉");
+    bossSay("嘩，上鏈喇！Ethereum Sepolia 收到！");
+    return tokenId;
+  }catch(err){
+    showStatus("truth-status","鏈上鑄造失敗（本地 mint 已成功，唔使驚）");
+    return null;
+  }
+}
+
+/* --- 覆寫 mintBun，加鏈上 mint（失敗唔影響本地） --- */
+var _origMintBun=mintBun;
+mintBun=function(idx){
+  _origMintBun(idx);
+  try{
+    var post=posts[idx];
+    if(post&&pineappleContract&&mmAccount){
+      mintOnChain(post.fullHash||post.hash);
+    }
+  }catch(e){}
+};
 </script>
 </body>
 </html>
